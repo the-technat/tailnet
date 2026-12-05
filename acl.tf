@@ -10,6 +10,7 @@ resource "tailscale_acl" "as_hujson" {
       // "tag:idp":               ["autogroup:admin"], // tag for nodes running the TSIDP server
       "tag:acl-kvm":           ["autogroup:admin"], // tag for KVM over IP devices
       "tag:acl-tinkering":     ["autogroup:admin"], // tag for random tinkering devices
+      "tag:acl-homelab":       ["autogroup:admin"], // tag for homelab "prod" devices
     },
 
     "autoApprovers": {
@@ -67,6 +68,21 @@ resource "tailscale_acl" "as_hujson" {
         "dst": ["tag:acl-kvm", "192.168.250.0/24"],
         "ip":  ["*"],
       },
+
+
+      // Admins are allowed to access homelab devices on all ports
+      {
+        "src": ["autogroup:admin"],
+        "dst": ["tag:acl-homelab"],
+        "ip":  ["*"],
+      },
+      // Everyone is allowed to access homelab devices on the web
+      {
+        "src": ["autogroup:member"],
+        "dst": ["tag:acl-homelab"],
+        "ip":  ["443"],
+      },
+
 
       // Backup Devices are only allowed from themself and admins
       {
@@ -201,6 +217,13 @@ resource "tailscale_acl" "as_hujson" {
         "users":  ["autogroup:nonroot", "root"],
       },
 
+      // Admins can access homelab devices with asking
+      {
+        "action": "check",
+        "src":    ["autogroup:admin"],
+        "dst":    ["tag:acl-homelab"],
+        "users":  ["autogroup:nonroot", "root"],
+      },
 
     ],
 
